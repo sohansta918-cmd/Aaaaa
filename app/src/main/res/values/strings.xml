@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">STA SOHAN CHOWDHURY</string>
+    <string name="tagline">Private, instant chats, media &amp; calls across every region</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="complete_profile_title">Set Up Your Phone Account</string>
+    <string name="complete_profile_subtitle">Add your mobile number so friends anywhere can find and message you.</string>
+    <string name="tab_chats">Chats</string>
+    <string name="tab_updates">Updates</string>
+    <string name="tab_calls">Calls</string>
+    <string name="tab_contacts">Contacts</string>
+    <string name="add_friend_by_phone">Add Friend by Number</string>
+    <string name="create_group">New Group</string>
+    <string name="unlock_app">Unlock App</string>
+    <string name="forgot_pin">Forgot PIN?</string>
+    <string name="notification_channel_messages">Messages &amp; Media</string>
+    <string name="notification_channel_calls">Incoming Calls</string>
+    <string name="notification_channel_service">Realtime Background Sync</string>
+    <string name="service_running_title">STA SOHAN CHOWDHURY</string>
+    <string name="service_running_text">Connected for instant calls &amp; messages</string>
+</resources>

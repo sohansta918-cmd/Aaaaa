@@ -1,0 +1,286 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user's private profile, phone registration, app lock settings, and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "User display name shown in chats." },
+        "phoneNumber": { "type": "string", "description": "User formatted phone number." },
+        "normalizedPhone": { "type": "string", "description": "Digits-only phone key for friend lookup." },
+        "about": { "type": "string", "description": "User status bio." },
+        "appPinHash": { "type": "string", "description": "Optional SHA-256 hash of 4-digit app lock PIN." },
+        "recoveryHint": { "type": "string", "description": "Optional recovery hint for forgotten PIN." },
+        "onlineStatus": { "type": "boolean", "description": "Whether the user is currently online." },
+        "showLastSeen": { "type": "boolean", "description": "Privacy setting to share last seen." },
+        "showReadReceipts": { "type": "boolean", "description": "Privacy setting to send blue read ticks." },
+        "darkModeEnabled": { "type": "boolean", "description": "Theme preference." },
+        "banned": { "type": "boolean", "description": "Whether account is banned by Admin." },
+        "banReason": { "type": "string", "description": "Optional reason for ban." },
+        "lastSeenAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last activity." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp." }
+      },
+      "required": ["userId", "displayName", "phoneNumber", "normalizedPhone", "about", "onlineStatus", "showLastSeen", "showReadReceipts", "darkModeEnabled", "createdAt", "updatedAt"]
+    },
+    "PhoneDirectoryEntry": {
+      "title": "PhoneDirectoryEntry",
+      "description": "Exact-key phone number lookup record pointing to a user's UID and public chat card.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "description": "Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Public display name." },
+        "phoneNumber": { "type": "string", "description": "Formatted phone number." },
+        "normalizedPhone": { "type": "string", "description": "Digits-only phone key matching document ID." },
+        "about": { "type": "string", "description": "Public bio." },
+        "onlineStatus": { "type": "boolean", "description": "Online flag." },
+        "showLastSeen": { "type": "boolean", "description": "Whether last seen is visible." },
+        "lastSeenAt": { "type": "string", "format": "date-time", "description": "Last seen server timestamp." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["ownerUid", "displayName", "phoneNumber", "normalizedPhone", "about", "onlineStatus", "showLastSeen", "createdAt", "updatedAt"]
+    },
+    "FriendContact": {
+      "title": "FriendContact",
+      "description": "User's saved contact added via phone number.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "friendUid": { "type": "string", "description": "Added friend's UID." },
+        "friendName": { "type": "string", "description": "Friend display name." },
+        "friendPhone": { "type": "string", "description": "Friend phone number." },
+        "normalizedPhone": { "type": "string", "description": "Digits-only phone number." },
+        "friendAbout": { "type": "string", "description": "Friend bio." },
+        "blocked": { "type": "boolean", "description": "Whether contact is blocked." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["userId", "friendUid", "friendName", "friendPhone", "normalizedPhone", "friendAbout", "blocked", "createdAt", "updatedAt"]
+    },
+    "ChatRoom": {
+      "title": "ChatRoom",
+      "description": "1-to-1 or group chat conversation metadata.",
+      "type": "object",
+      "properties": {
+        "memberUids": { "type": "array", "description": "Participant UIDs." },
+        "groupChat": { "type": "boolean", "description": "True if group chat." },
+        "title": { "type": "string", "description": "Group name or empty for 1-to-1." },
+        "memberNames": { "type": "object", "description": "Map of UID to display name." },
+        "memberPhones": { "type": "object", "description": "Map of UID to phone number." },
+        "lastMessageText": { "type": "string", "description": "Preview of last message." },
+        "lastMessageType": { "type": "string", "enum": ["TEXT", "IMAGE", "VIDEO", "VOICE", "DOCUMENT", "CALL"] },
+        "lastMessageSenderId": { "type": "string", "description": "UID of last sender." },
+        "lastMessageAt": { "type": "string", "format": "date-time", "description": "Last message server timestamp." },
+        "typingUid": { "type": "string", "description": "Currently typing UID or empty." },
+        "pinnedBy": { "type": "array", "description": "UIDs who pinned this chat." },
+        "mutedBy": { "type": "array", "description": "UIDs who muted this chat." },
+        "archivedBy": { "type": "array", "description": "UIDs who archived this chat." },
+        "disappearingHours": { "type": "integer", "description": "0, 24, or 168 hours." },
+        "wallpaperTheme": { "type": "string", "enum": ["DEFAULT", "EMERALD", "MIDNIGHT", "SAND"] },
+        "createdBy": { "type": "string", "description": "Creator UID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["memberUids", "groupChat", "title", "memberNames", "memberPhones", "lastMessageText", "lastMessageType", "lastMessageSenderId", "typingUid", "pinnedBy", "mutedBy", "archivedBy", "disappearingHours", "wallpaperTheme", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message in a chat room with media, voice, reply, reactions, and read ticks.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "description": "Parent chat room ID." },
+        "senderId": { "type": "string", "description": "Sender UID." },
+        "senderName": { "type": "string", "description": "Sender display name." },
+        "memberUids": { "type": "array", "description": "Denormalized participant UIDs." },
+        "messageType": { "type": "string", "enum": ["TEXT", "IMAGE", "VIDEO", "VOICE", "DOCUMENT"] },
+        "text": { "type": "string", "description": "Message text or caption." },
+        "mediaBase64": { "type": "string", "description": "Optional compressed base64 image, thumbnail, or audio payload." },
+        "mediaName": { "type": "string", "description": "Optional file/media label." },
+        "mediaDurationSec": { "type": "integer", "description": "Optional audio/video duration in seconds." },
+        "replyToMessageId": { "type": "string", "description": "Optional quoted message ID." },
+        "replyToSenderName": { "type": "string", "description": "Optional quoted sender name." },
+        "replyToPreview": { "type": "string", "description": "Optional quoted preview text." },
+        "reactions": { "type": "object", "description": "Map of UID to emoji string." },
+        "readBy": { "type": "array", "description": "UIDs who have read this message." },
+        "starredBy": { "type": "array", "description": "UIDs who starred this message." },
+        "deletedForAll": { "type": "boolean", "description": "True if deleted for everyone." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["chatId", "senderId", "senderName", "memberUids", "messageType", "text", "reactions", "readBy", "starredBy", "deletedForAll", "createdAt", "updatedAt"]
+    },
+    "UserStatus": {
+      "title": "UserStatus",
+      "description": "24-hour status story shared with contacts supporting text, photo, video, audio/music, stickers, and friend tags.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "description": "Poster UID." },
+        "ownerName": { "type": "string", "description": "Poster name." },
+        "ownerPhone": { "type": "string", "description": "Poster phone." },
+        "visibleToUids": { "type": "array", "description": "Owner and contact UIDs permitted to view." },
+        "statusType": { "type": "string", "enum": ["TEXT", "PHOTO", "VIDEO", "AUDIO"] },
+        "caption": { "type": "string", "description": "Status text or caption." },
+        "fontStyle": { "type": "string", "enum": ["CLASSIC", "BOLD", "SERIF", "MONO", "PLAYFUL"] },
+        "textColorHex": { "type": "string", "description": "Text color hex." },
+        "stickers": { "type": "array", "description": "Emoji stickers attached to story." },
+        "musicTrackId": { "type": "string", "description": "Optional built-in music track ID." },
+        "musicTitle": { "type": "string", "description": "Optional music or audio title." },
+        "mediaBase64": { "type": "string", "description": "Optional compressed status image or video thumbnail." },
+        "audioBase64": { "type": "string", "description": "Optional inline base64 voice/audio clip." },
+        "mediaDurationSec": { "type": "integer", "description": "Video or audio duration in seconds." },
+        "hasChunks": { "type": "boolean", "description": "True if large video/audio bytes are stored in chunks subcollection." },
+        "chunkCount": { "type": "integer", "description": "Number of media chunks." },
+        "backgroundHex": { "type": "string", "description": "Background color hex for status." },
+        "taggedUids": { "type": "array", "description": "Tagged friend UIDs." },
+        "taggedNames": { "type": "object", "description": "Map of tagged UID to display name." },
+        "viewerUids": { "type": "array", "description": "UIDs who viewed the status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["ownerUid", "ownerName", "ownerPhone", "visibleToUids", "caption", "backgroundHex", "viewerUids", "createdAt", "updatedAt"]
+    },
+    "StatusMediaChunk": {
+      "title": "StatusMediaChunk",
+      "description": "Ordered video or audio chunk belonging to a status story.",
+      "type": "object",
+      "properties": {
+        "statusId": { "type": "string", "description": "Parent status ID." },
+        "ownerUid": { "type": "string", "description": "Poster UID." },
+        "visibleToUids": { "type": "array", "description": "Permitted viewer UIDs." },
+        "kind": { "type": "string", "enum": ["VIDEO", "AUDIO"] },
+        "chunkIndex": { "type": "integer", "description": "Zero-based chunk sequence index." },
+        "dataBase64": { "type": "string", "description": "Base64 media chunk." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." }
+      },
+      "required": ["statusId", "ownerUid", "visibleToUids", "kind", "chunkIndex", "dataBase64", "createdAt"]
+    },
+    "CallRecord": {
+      "title": "CallRecord",
+      "description": "Real-time audio/video call signaling and call history record.",
+      "type": "object",
+      "properties": {
+        "callerUid": { "type": "string", "description": "Caller UID." },
+        "callerName": { "type": "string", "description": "Caller name." },
+        "callerPhone": { "type": "string", "description": "Caller phone." },
+        "calleeUid": { "type": "string", "description": "Recipient UID." },
+        "calleeName": { "type": "string", "description": "Recipient name." },
+        "calleePhone": { "type": "string", "description": "Recipient phone." },
+        "memberUids": { "type": "array", "description": "Two-element list of caller and callee UIDs." },
+        "callType": { "type": "string", "enum": ["AUDIO", "VIDEO"] },
+        "callStatus": { "type": "string", "enum": ["RINGING", "ACTIVE", "ENDED", "MISSED", "DECLINED"] },
+        "durationSec": { "type": "integer", "description": "Duration in seconds." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["callerUid", "callerName", "callerPhone", "calleeUid", "calleeName", "calleePhone", "memberUids", "callType", "callStatus", "durationSec", "createdAt", "updatedAt"]
+    },
+    "CallPacket": {
+      "title": "CallPacket",
+      "description": "Real-time audio/video media frame packet exchanged during an active call.",
+      "type": "object",
+      "properties": {
+        "callId": { "type": "string", "description": "Parent call ID." },
+        "senderId": { "type": "string", "description": "Sender UID." },
+        "memberUids": { "type": "array", "description": "Two-element list of caller and callee UIDs." },
+        "seq": { "type": "integer", "description": "Monotonic frame sequence number." },
+        "kind": { "type": "string", "enum": ["AUDIO", "VIDEO"] },
+        "payloadBase64": { "type": "string", "description": "Base64 G.711 mu-law audio frame or compressed JPEG video frame." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["callId", "senderId", "memberUids", "seq", "kind", "payloadBase64", "createdAt"]
+    },
+    "CallSignal": {
+      "title": "CallSignal",
+      "description": "WebRTC SDP offer/answer and ICE candidate signaling record for an active call.",
+      "type": "object",
+      "properties": {
+        "callId": { "type": "string", "description": "Parent call ID." },
+        "senderId": { "type": "string", "description": "Sender UID." },
+        "memberUids": { "type": "array", "description": "Two-element list of caller and callee UIDs." },
+        "signalType": { "type": "string", "enum": ["OFFER", "ANSWER", "ICE"] },
+        "sdp": { "type": "string", "description": "SDP offer or answer text." },
+        "sdpMid": { "type": "string", "description": "ICE media stream ID." },
+        "sdpMLineIndex": { "type": "integer", "description": "ICE m-line index." },
+        "candidate": { "type": "string", "description": "ICE candidate string." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["callId", "senderId", "memberUids", "signalType", "sdp", "sdpMid", "sdpMLineIndex", "candidate", "createdAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global admin-controlled broadcast notice, maintenance mode, and registration toggle.",
+      "type": "object",
+      "properties": {
+        "maintenanceMode": { "type": "boolean", "description": "Locks non-admin app access during maintenance." },
+        "maintenanceMessage": { "type": "string", "description": "Message shown on maintenance screen." },
+        "broadcastBanner": { "type": "string", "description": "Global notice banner shown on Home screen." },
+        "allowNewRegistrations": { "type": "boolean", "description": "Allows or pauses new phone account creation." },
+        "updatedBy": { "type": "string", "description": "Admin email or UID." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["maintenanceMode", "maintenanceMessage", "broadcastBanner", "allowNewRegistrations", "updatedBy", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Delegated admin record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "Admin email." },
+        "note": { "type": "string", "description": "Role label." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp." }
+      }
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Admin access registry."
+    },
+    "/app_config/{docId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Global system configuration controlled by Admin."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile and privacy/lock settings."
+    },
+    "/phone_directory/{phoneKey}": {
+      "schema": { "$ref": "#/entities/PhoneDirectoryEntry" },
+      "description": "Direct single-doc lookup by exact normalized phone number."
+    },
+    "/users/{userId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/FriendContact" },
+      "description": "User's added contacts list."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatRoom" },
+      "description": "1-to-1 and group chats."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside a chat room."
+    },
+    "/statuses/{statusId}": {
+      "schema": { "$ref": "#/entities/UserStatus" },
+      "description": "24-hour status updates scoped to visible contacts."
+    },
+    "/statuses/{statusId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/StatusMediaChunk" },
+      "description": "Ordered video or audio chunks for rich status stories."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallRecord" },
+      "description": "Audio and video call records and live ringing signaling."
+    },
+    "/calls/{callId}/packets/{packetId}": {
+      "schema": { "$ref": "#/entities/CallPacket" },
+      "description": "Live audio/video media packet ring buffer for active calls."
+    },
+    "/calls/{callId}/signals/{signalId}": {
+      "schema": { "$ref": "#/entities/CallSignal" },
+      "description": "WebRTC SDP offer/answer and ICE candidates for active calls."
+    }
+  }
+}

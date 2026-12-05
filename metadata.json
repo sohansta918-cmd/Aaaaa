@@ -1,0 +1,6 @@
+{
+  "name": "STA SOHAN CHOWDHURY",
+  "description": "Real-time WhatsApp-style messaging, media sharing, voice notes, status updates, calls, and smart notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

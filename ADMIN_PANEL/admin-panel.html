@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STA SOHAN CHOWDHURY — Master Admin Panel</title>
+  <style>
+    :root {
+      --bg: #0b141a;
+      --surface: #111b21;
+      --surface-2: #1f2c34;
+      --surface-3: #2a3942;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e9edef;
+      --muted: #8696a0;
+      --primary: #00a884;
+      --primary-dark: #008069;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --info: #38bdf8;
+      --success: #22c55e;
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", Arial, sans-serif;
+      background: radial-gradient(circle at top right, rgba(0, 168, 132, 0.12), transparent 36%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Auth Gate */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 26px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .brand-badge {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #005c4b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+      border: 3px solid rgba(0, 168, 132, 0.4);
+    }
+
+    .auth-card h1 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+      letter-spacing: 0.2px;
+    }
+
+    .auth-card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    .alert-box {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+
+    .alert-warn {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+    }
+
+    .alert-info {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .code-inline {
+      display: block;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.45);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      color: #6ee7b7;
+      word-break: break-all;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      color: var(--text);
+      background: var(--surface-3);
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #052e25; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .btn-danger-solid { background: var(--danger); color: #fff; }
+    .btn-success { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.4); color: #86efac; }
+    .btn-warn { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.4); color: #fde68a; }
+    .btn-ghost { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-block { width: 100%; padding: 12px 18px; }
+
+    /* Topbar & Shell */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(17, 27, 33, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #005c4b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .topbar-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .topbar-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--accent, var(--primary));
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .stat-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Ratio Bar */
+    .ratio-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+    }
+
+    .ratio-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      overflow: hidden;
+      display: flex;
+      margin-top: 10px;
+    }
+
+    .ratio-seg-online { background: var(--success); transition: width 0.3s; }
+    .ratio-seg-offline { background: #64748b; transition: width 0.3s; }
+    .ratio-seg-banned { background: var(--danger); transition: width 0.3s; }
+
+    /* Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 9px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .nav-tab:hover { color: var(--text); background: var(--surface-2); }
+    .nav-tab.active {
+      background: rgba(0, 168, 132, 0.16);
+      border-color: rgba(0, 168, 132, 0.45);
+      color: #6ee7b7;
+    }
+
+    /* Toolbar & Controls */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .input, .textarea, .select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--primary);
+    }
+
+    .search-input { min-width: 240px; flex: 1; max-width: 380px; }
+
+    .filter-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #052e25;
+      border-color: var(--primary);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-online { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .badge-offline { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    .badge-banned { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .badge-pin { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .badge-warn { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
+
+    .user-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(0, 168, 132, 0.2);
+      color: #6ee7b7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .uid-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* Split Chats Layout */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    .chat-list {
+      max-height: 580px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-list-item {
+      padding: 12px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .chat-list-item:hover { border-color: rgba(255, 255, 255, 0.16); }
+    .chat-list-item.active {
+      border-color: var(--primary);
+      background: rgba(0, 168, 132, 0.12);
+    }
+
+    .messages-pane {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      max-height: 580px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-card {
+      background: var(--surface-2);
+      border-radius: 11px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+    }
+
+    .msg-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 0.8rem;
+    }
+
+    .msg-img {
+      max-width: 240px;
+      max-height: 200px;
+      border-radius: 8px;
+      margin-top: 6px;
+      display: block;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .item-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Settings Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .form-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+
+    .toast {
+      background: var(--surface-3);
+      border-left: 4px solid var(--primary);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      font-size: 0.88rem;
+    }
+
+    .toast.error { border-left-color: var(--danger); }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 16px;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Auth Gate -->
+  <section id="authView" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-badge">SC</div>
+      <h1 id="authTitle">STA SOHAN CHOWDHURY — Admin Panel</h1>
+      <p id="authSubtitle">
+        আপনার অ্যাপের সম্পূর্ণ কন্ট্রোল প্যানেল। লাইভ ইউজার, অনলাইন/অফলাইন স্ট্যাটাস, ব্যান/আনব্যান ও সিস্টেম কন্ট্রোল ব্যবহার করতে অ্যাডমিন Google অ্যাকাউন্ট দিয়ে সাইন ইন করুন।
+      </p>
+
+      <div id="protocolWarning" class="alert-box alert-info hidden">
+        <strong>ফোন বা পিসি থেকে সরাসরি চালাচ্ছেন (Direct File Mode):</strong>
+        আপনি ফাইলটি সরাসরি ফোন বা পিসি থেকে খুলেছেন। নিচের <strong>অ্যাডমিন টোকেন</strong> বক্সে অ্যাপের ইন-অ্যাপ অ্যাডমিন প্যানেলের <strong>Key (🔑) বাটনে</strong> ট্যাপ করে কপি করা টোকেন পেস্ট করলেই সাথে সাথে কানেক্ট হয়ে যাবে!
+      </div>
+
+      <div id="authErrorBox" class="alert-box alert-error hidden"></div>
+
+      <!-- Method 1: Instant Token Mode (Works everywhere including file:// and mobile browser) -->
+      <div style="text-align:left; background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:14px;">
+        <div style="font-weight:700; font-size:0.9rem; margin-bottom:6px;">উপায় ১: অ্যাপ থেকে কপি করা Admin Token দিয়ে খুলুন (সবচেয়ে সহজ)</div>
+        <div style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
+          অ্যাপের হোম স্ক্রিনের উপরে <strong>Admin আইকন → উপরে ডানদিকে Key (🔑)</strong> চাপুন, তারপর টোকেনটি এখানে পেস্ট করুন:
+        </div>
+        <textarea id="adminTokenInput" rows="3" class="textarea" style="width:100%; font-size:0.78rem; margin-bottom:10px;" placeholder="এখানে Admin Session Token পেস্ট করুন..."></textarea>
+        <button id="tokenSignInBtn" class="btn btn-primary btn-block">
+          <span>টোকেন দিয়ে অ্যাডমিন প্যানেল খুলুন</span>
+        </button>
+      </div>
+
+      <!-- Method 2: Google Sign-In Popup (HTTP/HTTPS) -->
+      <div id="googleSignInWrap">
+        <button id="googleSignInBtn" class="btn btn-ghost btn-block">
+          <span>অথবা Google দিয়ে সাইন ইন করুন (HTTP/Hosting মোড)</span>
+        </button>
+      </div>
+
+      <div style="margin-top: 14px; font-size: 0.8rem; color: var(--muted);">
+        Authorized Primary Admin ONLY: <strong>sohansta918@gmail.com</strong><br/>
+        Project: <code>gen-lang-client-0458876413</code>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <button id="authLangToggleBtn" class="btn btn-ghost btn-sm">Switch Language: বাংলা / EN</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Admin Console -->
+  <div id="dashboardView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-logo">SC</div>
+        <div>
+          <div class="topbar-title">STA SOHAN CHOWDHURY — Master Admin</div>
+          <div class="topbar-sub">
+            <span class="live-dot"></span>
+            <span id="liveStatusText">লাইভ কানেক্টেড</span>
+            <span>•</span>
+            <span id="adminEmailLabel"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="refreshNowBtn" class="btn btn-ghost btn-sm">রিফ্রেশ</button>
+        <button id="langToggleBtn" class="btn btn-ghost btn-sm">EN / বাংলা</button>
+        <button id="exportCsvBtn" class="btn btn-ghost btn-sm">CSV এক্সপোর্ট</button>
+        <button id="signOutBtn" class="btn btn-danger btn-sm">সাইন আউট</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Live Metrics -->
+      <section class="stats-grid">
+        <div class="stat-card" style="--accent: #00a884;">
+          <div class="stat-label" data-i18n="stat_total_users">মোট ইউজার</div>
+          <div class="stat-value" id="statTotalUsers">0</div>
+          <div class="stat-note" data-i18n="stat_registered">নিবন্ধিত অ্যাকাউন্ট</div>
+        </div>
+        <div class="stat-card" style="--accent: #22c55e;">
+          <div class="stat-label" data-i18n="stat_online">অনলাইনে আছে</div>
+          <div class="stat-value" id="statOnlineUsers" style="color: #86efac;">0</div>
+          <div class="stat-note" data-i18n="stat_active_now">এই মুহূর্তে অ্যাক্টিভ</div>
+        </div>
+        <div class="stat-card" style="--accent: #64748b;">
+          <div class="stat-label" data-i18n="stat_offline">অফলাইনে আছে</div>
+          <div class="stat-value" id="statOfflineUsers">0</div>
+          <div class="stat-note" data-i18n="stat_disconnected">অফলাইন ইউজার</div>
+        </div>
+        <div class="stat-card" style="--accent: #ef4444;">
+          <div class="stat-label" data-i18n="stat_banned">ব্যানড ইউজার</div>
+          <div class="stat-value" id="statBannedUsers" style="color: #fca5a5;">0</div>
+          <div class="stat-note" data-i18n="stat_restricted">অ্যাক্সেস বন্ধ</div>
+        </div>
+        <div class="stat-card" style="--accent: #38bdf8;">
+          <div class="stat-label" data-i18n="stat_chats">মোট চ্যাট ও গ্রুপ</div>
+          <div class="stat-value" id="statTotalChats">0</div>
+          <div class="stat-note" id="statGroupNote">0 গ্রুপ</div>
+        </div>
+        <div class="stat-card" style="--accent: #f59e0b;">
+          <div class="stat-label" data-i18n="stat_calls_status">কল ও স্ট্যাটাস</div>
+          <div class="stat-value" id="statCallsStatuses">0 / 0</div>
+          <div class="stat-note" data-i18n="stat_calls_sub">কল রেকর্ড / স্ট্যাটাস</div>
+        </div>
+      </section>
+
+      <!-- Live Online/Offline/Ban Ratio -->
+      <section class="ratio-card">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.84rem;">
+          <strong data-i18n="ratio_title">লাইভ ইউজার অ্যাক্টিভিটি অনুপাত</strong>
+          <span id="ratioLegend" style="color:var(--muted);">Online 0% • Offline 0% • Banned 0%</span>
+        </div>
+        <div class="ratio-bar">
+          <div id="barOnline" class="ratio-seg-online" style="width:0%"></div>
+          <div id="barOffline" class="ratio-seg-offline" style="width:0%"></div>
+          <div id="barBanned" class="ratio-seg-banned" style="width:0%"></div>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="users" data-i18n="tab_users">ইউজার কন্ট্রোল</button>
+        <button class="nav-tab" data-tab="chats" data-i18n="tab_chats">চ্যাট ও মেসেজ মনিটর</button>
+        <button class="nav-tab" data-tab="statuses" data-i18n="tab_statuses">স্ট্যাটাস মডারেশন</button>
+        <button class="nav-tab" data-tab="calls" data-i18n="tab_calls">কল লগ মনিটর</button>
+        <button class="nav-tab" data-tab="system" data-i18n="tab_system">গ্লোবাল কন্ট্রোল ও ব্রডকাস্ট</button>
+        <button class="nav-tab" data-tab="admins" data-i18n="tab_admins">অ্যাডমিন টিম</button>
+      </nav>
+
+      <!-- TAB 1: USERS -->
+      <section id="tab-users" class="panel">
+        <div class="toolbar">
+          <div class="toolbar-group" style="flex:1; min-width:260px;">
+            <input id="userSearchInput" type="search" class="input search-input" placeholder="নাম, ফোন নাম্বার বা UID দিয়ে খুঁজুন..." />
+            <button class="filter-pill active" data-filter="all" data-i18n="filter_all">সবাই</button>
+            <button class="filter-pill" data-filter="online" data-i18n="filter_online">অনলাইন</button>
+            <button class="filter-pill" data-filter="offline" data-i18n="filter_offline">অফলাইন</button>
+            <button class="filter-pill" data-filter="banned" data-i18n="filter_banned">ব্যানড</button>
+          </div>
+
+          <div class="toolbar-group">
+            <button id="banAllBtn" class="btn btn-danger-solid btn-sm" data-i18n="btn_ban_all">সবাইকে ব্যান করুন</button>
+            <button id="unbanAllBtn" class="btn btn-success btn-sm" data-i18n="btn_unban_all">সবাইকে আনব্যান করুন</button>
+            <button id="forceAllOfflineBtn" class="btn btn-warn btn-sm" data-i18n="btn_all_offline">সবাইকে অফলাইন করুন</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_user">ইউজার</th>
+                <th data-i18n="th_phone">ফোন নাম্বার</th>
+                <th data-i18n="th_presence">অনলাইন / অফলাইন</th>
+                <th data-i18n="th_status">অ্যাকাউন্ট অবস্থা</th>
+                <th data-i18n="th_security">সিকিউরিটি / লাস্ট সিন</th>
+                <th data-i18n="th_actions">অ্যাডমিন পাওয়ার</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+        <div id="usersEmpty" class="empty-state hidden">কোনো ইউজার পাওয়া যায়নি।</div>
+      </section>
+
+      <!-- TAB 2: CHATS & MESSAGES -->
+      <section id="tab-chats" class="panel hidden">
+        <div class="split-grid">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <strong data-i18n="chats_list_title">সকল চ্যাট রুম</strong>
+              <span id="chatsCountPill" class="badge badge-offline">0</span>
+            </div>
+            <div id="chatsListContainer" class="chat-list"></div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <strong id="selectedChatTitle">বাম পাশ থেকে একটি চ্যাট সিলেক্ট করুন</strong>
+              <button id="deleteSelectedChatBtn" class="btn btn-danger btn-sm hidden">পুরো চ্যাট ডিলিট করুন</button>
+            </div>
+            <div id="messagesPane" class="messages-pane">
+              <div class="empty-state">মেসেজ দেখতে যেকোনো চ্যাটে ক্লিক করুন।</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: STATUSES -->
+      <section id="tab-statuses" class="panel hidden">
+        <div class="toolbar">
+          <strong data-i18n="statuses_title">সকল স্ট্যাটাস আপডেট (২৪ ঘণ্টার স্টোরি)</strong>
+          <span id="statusesCountLabel" style="color:var(--muted); font-size:0.86rem;">0</span>
+        </div>
+        <div id="statusesGrid" class="cards-grid"></div>
+        <div id="statusesEmpty" class="empty-state hidden">এখনো কোনো স্ট্যাটাস নেই।</div>
+      </section>
+
+      <!-- TAB 4: CALLS -->
+      <section id="tab-calls" class="panel hidden">
+        <div class="toolbar">
+          <strong data-i18n="calls_title">লাইভ ও পূর্ববর্তী কল লগ</strong>
+          <span id="callsCountLabel" style="color:var(--muted); font-size:0.86rem;">0</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Caller</th>
+                <th>Callee</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>Time</th>
+                <th>Admin Action</th>
+              </tr>
+            </thead>
+            <tbody id="callsTableBody"></tbody>
+          </table>
+        </div>
+        <div id="callsEmpty" class="empty-state hidden">কোনো কল রেকর্ড নেই।</div>
+      </section>
+
+      <!-- TAB 5: GLOBAL SYSTEM CONTROLS -->
+      <section id="tab-system" class="panel hidden">
+        <div class="form-grid">
+          <div class="form-card">
+            <h3 data-i18n="sys_broadcast_title">গ্লোবাল ব্রডকাস্ট নোটিশ</h3>
+            <p style="font-size:0.84rem; color:var(--muted);" data-i18n="sys_broadcast_desc">
+              এখানে কোনো নোটিশ লিখে সেভ করলে সাথে সাথে সকল ইউজারের অ্যান্ড্রয়েড অ্যাপের হোম স্ক্রিনে দেখা যাবে।
+            </p>
+            <textarea id="broadcastBannerInput" rows="3" maxlength="400" class="textarea" placeholder="যেমন: সবাইকে স্বাগতম! আজ রাত ১২টায় নতুন আপডেট আসবে..."></textarea>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="saveSystemConfigBtn" class="btn btn-primary">সেভ ও পাবলিশ করুন</button>
+              <button id="clearBroadcastBtn" class="btn btn-ghost">নোটিশ মুছুন</button>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <h3 data-i18n="sys_control_title">মেইনটেন্যান্স ও রেজিস্ট্রেশন কন্ট্রোল</h3>
+            <div class="switch-row">
+              <div>
+                <div style="font-weight:600;" data-i18n="sys_maint_label">মেইনটেন্যান্স মোড (অ্যাপ লক)</div>
+                <div style="font-size:0.8rem; color:var(--muted);" data-i18n="sys_maint_desc">অন করলে অ্যাডমিন ছাড়া কেউ অ্যাপ ব্যবহার করতে পারবে না।</div>
+              </div>
+              <input id="maintenanceModeToggle" type="checkbox" style="width:20px; height:20px; accent-color:var(--primary);" />
+            </div>
+
+            <textarea id="maintenanceMessageInput" rows="2" maxlength="400" class="textarea" placeholder="Maintenance message shown to users..."></textarea>
+
+            <div class="switch-row">
+              <div>
+                <div style="font-weight:600;" data-i18n="sys_reg_label">নতুন অ্যাকাউন্ট রেজিস্ট্রেশন চালু রাখুন</div>
+                <div style="font-size:0.8rem; color:var(--muted);" data-i18n="sys_reg_desc">বন্ধ করলে নতুন কেউ ফোন নাম্বার রেজিস্টার করতে পারবে না।</div>
+              </div>
+              <input id="allowRegistrationsToggle" type="checkbox" checked style="width:20px; height:20px; accent-color:var(--primary);" />
+            </div>
+
+            <div style="font-size:0.78rem; color:var(--muted);" id="configLastUpdated"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: ADMINS -->
+      <section id="tab-admins" class="panel hidden">
+        <div class="form-grid">
+          <div class="form-card">
+            <h3>অ্যাডমিন টিম ম্যানেজমেন্ট</h3>
+            <p style="font-size:0.84rem; color:var(--muted);">
+              প্রাইমারি সুপার অ্যাডমিন: <strong>sohansta918@gmail.com</strong> (সবসময় অ্যাক্টিভ)। আপনি চাইলে অন্য কোনো ইউজারের UID যোগ করে তাকেও কো-অ্যাডমিন বানাতে পারেন।
+            </p>
+            <input id="newAdminUidInput" type="text" class="input" placeholder="User UID লিখুন..." />
+            <input id="newAdminEmailInput" type="email" class="input" placeholder="ইমেইল বা নাম (নোট)" />
+            <button id="addAdminBtn" class="btn btn-primary">অ্যাডমিন হিসেবে যোগ করুন</button>
+          </div>
+
+          <div class="form-card">
+            <h3>বর্তমান কো-অ্যাডমিন তালিকা</h3>
+            <div id="adminsListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Action Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="modalTitle">Confirm Action</h3>
+      <p id="modalBody" style="font-size:0.9rem; color:var(--muted);"></p>
+      <input id="modalInput" type="text" class="input hidden" placeholder="" />
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+        <button id="modalCancelBtn" class="btn btn-ghost">বাতিল</button>
+        <button id="modalConfirmBtn" class="btn btn-primary">নিশ্চিত করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    (function () {
+      const firebaseConfig = {
+        apiKey: "AIzaSyBu1wqNCYJ2N7OqKTGrmNF--ccGyZwd6nc",
+        authDomain: "gen-lang-client-0458876413.firebaseapp.com",
+        projectId: "gen-lang-client-0458876413",
+        storageBucket: "gen-lang-client-0458876413.firebasestorage.app",
+        messagingSenderId: "757772566543",
+        appId: "1:757772566543:android:32b7aa97ebdf290376637a"
+      };
+
+      const PROJECT_ID = "gen-lang-client-0458876413";
+      const DB_ID = "ai-studio-android-stasohan-12d0bfb4-95a5-4228-87cb-3a3e77ceab9e";
+      const PRIMARY_ADMIN_EMAIL = "sohansta918@gmail.com";
+      const DOCS_ROOT = "projects/" + PROJECT_ID + "/databases/" + DB_ID + "/documents";
+      const REST_BASE = "https://firestore.googleapis.com/v1/" + DOCS_ROOT;
+
+      const isHttpProtocol = window.location.protocol === "http:" || window.location.protocol === "https:";
+      if (!isHttpProtocol) {
+        document.getElementById("protocolWarning").classList.remove("hidden");
+        document.getElementById("googleSignInWrap").classList.add("hidden");
+      }
+
+      // State
+      let authMode = null; // "token" | "google"
+      let manualToken = null;
+      let firebaseAuth = null;
+      let currentAdmin = null; // { uid, email }
+      let pollTimer = null;
+      let currentLang = "bn";
+      let usersList = [];
+      let chatsList = [];
+      let statusesList = [];
+      let callsList = [];
+      let adminsList = [];
+      let selectedChatId = null;
+      let userFilter = "all";
+
+      const i18n = {
+        bn: {
+          stat_total_users: "মোট ইউজার",
+          stat_registered: "নিবন্ধিত অ্যাকাউন্ট",
+          stat_online: "অনলাইনে আছে",
+          stat_active_now: "এই মুহূর্তে অ্যাক্টিভ",
+          stat_offline: "অফলাইনে আছে",
+          stat_disconnected: "অফলাইন ইউজার",
+          stat_banned: "ব্যানড ইউজার",
+          stat_restricted: "অ্যাক্সেস বন্ধ",
+          stat_chats: "মোট চ্যাট ও গ্রুপ",
+          stat_calls_status: "কল ও স্ট্যাটাস",
+          stat_calls_sub: "কল রেকর্ড / স্ট্যাটাস",
+          ratio_title: "লাইভ ইউজার অ্যাক্টিভিটি অনুপাত",
+          tab_users: "ইউজার কন্ট্রোল",
+          tab_chats: "চ্যাট ও মেসেজ মনিটর",
+          tab_statuses: "স্ট্যাটাস মডারেশন",
+          tab_calls: "কল লগ মনিটর",
+          tab_system: "গ্লোবাল কন্ট্রোল ও ব্রডকাস্ট",
+          tab_admins: "অ্যাডমিন টিম",
+          filter_all: "সবাই",
+          filter_online: "অনলাইন",
+          filter_offline: "অফলাইন",
+          filter_banned: "ব্যানড",
+          btn_ban_all: "সবাইকে ব্যান করুন",
+          btn_unban_all: "সবাইকে আনব্যান করুন",
+          btn_all_offline: "সবাইকে অফলাইন করুন",
+          th_user: "ইউজার",
+          th_phone: "ফোন নাম্বার",
+          th_presence: "অনলাইন / অফলাইন",
+          th_status: "অ্যাকাউন্ট অবস্থা",
+          th_security: "সিকিউরিটি / লাস্ট সিন",
+          th_actions: "অ্যাডমিন পাওয়ার",
+          chats_list_title: "সকল চ্যাট রুম",
+          statuses_title: "সকল স্ট্যাটাস আপডেট (২৪ ঘণ্টার স্টোরি)",
+          calls_title: "লাইভ ও পূর্ববর্তী কল লগ",
+          sys_broadcast_title: "গ্লোবাল ব্রডকাস্ট নোটিশ",
+          sys_broadcast_desc: "এখানে কোনো নোটিশ লিখে সেভ করলে সাথে সাথে সকল ইউজারের অ্যান্ড্রয়েড অ্যাপের হোম স্ক্রিনে দেখা যাবে।",
+          sys_control_title: "মেইনটেন্যান্স ও রেজিস্ট্রেশন কন্ট্রোল",
+          sys_maint_label: "মেইনটেন্যান্স মোড (অ্যাপ লক)",
+          sys_maint_desc: "অন করলে অ্যাডমিন ছাড়া কেউ অ্যাপ ব্যবহার করতে পারবে না।",
+          sys_reg_label: "নতুন অ্যাকাউন্ট রেজিস্ট্রেশন চালু রাখুন",
+          sys_reg_desc: "বন্ধ করলে নতুন কেউ ফোন নাম্বার রেজিস্টার করতে পারবে না।"
+        },
+        en: {
+          stat_total_users: "Total Users",
+          stat_registered: "Registered accounts",
+          stat_online: "Online Now",
+          stat_active_now: "Active right now",
+          stat_offline: "Offline Users",
+          stat_disconnected: "Currently offline",
+          stat_banned: "Banned Users",
+          stat_restricted: "Access restricted",
+          stat_chats: "Chats & Groups",
+          stat_calls_status: "Calls & Statuses",
+          stat_calls_sub: "Call logs / Stories",
+          ratio_title: "Live User Activity Breakdown",
+          tab_users: "Users Control",
+          tab_chats: "Chats & Messages",
+          tab_statuses: "Status Moderation",
+          tab_calls: "Call Logs",
+          tab_system: "System & Broadcast",
+          tab_admins: "Admin Team",
+          filter_all: "All",
+          filter_online: "Online",
+          filter_offline: "Offline",
+          filter_banned: "Banned",
+          btn_ban_all: "Ban All Users",
+          btn_unban_all: "Unban All Users",
+          btn_all_offline: "Set All Offline",
+          th_user: "User",
+          th_phone: "Phone Number",
+          th_presence: "Online / Offline",
+          th_status: "Account Status",
+          th_security: "Security / Last Seen",
+          th_actions: "Admin Powers",
+          chats_list_title: "All Chat Rooms",
+          statuses_title: "All Status Updates (24h Stories)",
+          calls_title: "Live & Historical Call Logs",
+          sys_broadcast_title: "Global Broadcast Notice",
+          sys_broadcast_desc: "Anything published here appears live at the top of every Android user's home screen.",
+          sys_control_title: "Maintenance & Registration Control",
+          sys_maint_label: "Maintenance Mode (Lock App)",
+          sys_maint_desc: "When enabled, non-admin users see the Maintenance screen.",
+          sys_reg_label: "Allow New Registrations",
+          sys_reg_desc: "Disable to pause new phone number signups."
+        }
+      };
+
+      function applyTranslations() {
+        const dict = i18n[currentLang];
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+        document.getElementById("userSearchInput").placeholder =
+          currentLang === "bn" ? "নাম, ফোন নাম্বার বা UID দিয়ে খুঁজুন..." : "Search by name, phone, or UID...";
+      }
+
+      function toggleLanguage() {
+        currentLang = currentLang === "bn" ? "en" : "bn";
+        applyTranslations();
+        renderUsersTable();
+        renderStats();
+      }
+
+      document.getElementById("langToggleBtn").addEventListener("click", toggleLanguage);
+      document.getElementById("authLangToggleBtn").addEventListener("click", toggleLanguage);
+
+      function showToast(message, isError) {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = "toast" + (isError ? " error" : "");
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 4200);
+      }
+
+      function showAuthError(message) {
+        const box = document.getElementById("authErrorBox");
+        box.textContent = message;
+        box.classList.remove("hidden");
+      }
+
+      function clearAuthError() {
+        const box = document.getElementById("authErrorBox");
+        box.textContent = "";
+        box.classList.add("hidden");
+      }
+
+      function formatTs(ts) {
+        if (!ts) return "—";
+        try {
+          const date = typeof ts === "string" ? new Date(ts) : (ts._seconds ? new Date(ts._seconds * 1000) : new Date(ts));
+          if (Number.isNaN(date.getTime())) return "—";
+          return date.toLocaleString();
+        } catch {
+          return "—";
+        }
+      }
+
+      function tsEpochSec(ts) {
+        if (!ts) return 0;
+        const d = new Date(ts);
+        return Number.isNaN(d.getTime()) ? 0 : Math.floor(d.getTime() / 1000);
+      }
+
+      function safeImageDataUrl(raw) {
+        if (typeof raw !== "string") return null;
+        const trimmed = raw.trim();
+        if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+          return trimmed;
+        }
+        if (/^[A-Za-z0-9+/=]{32,}$/.test(trimmed)) {
+          return "data:image/jpeg;base64," + trimmed;
+        }
+        return null;
+      }
+
+      function safeAudioDataUrl(raw) {
+        if (typeof raw !== "string") return null;
+        const trimmed = raw.trim();
+        if (/^data:audio\/(mp4|m4a|mpeg|aac|ogg|webm);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+          return trimmed;
+        }
+        if (/^[A-Za-z0-9+/=]{32,}$/.test(trimmed)) {
+          return "data:audio/mp4;base64," + trimmed;
+        }
+        return null;
+      }
+
+      function decodeJwtPayload(token) {
+        const parts = String(token || "").trim().split(".");
+        if (parts.length !== 3) return null;
+        try {
+          let b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+          while (b64.length % 4) b64 += "=";
+          const jsonStr = decodeURIComponent(escape(atob(b64)));
+          return JSON.parse(jsonStr);
+        } catch {
+          return null;
+        }
+      }
+
+      // Firestore REST Value Mappers
+      function fromFsValue(v) {
+        if (!v || typeof v !== "object") return null;
+        if ("stringValue" in v) return v.stringValue;
+        if ("booleanValue" in v) return v.booleanValue;
+        if ("integerValue" in v) return Number(v.integerValue);
+        if ("doubleValue" in v) return Number(v.doubleValue);
+        if ("timestampValue" in v) return v.timestampValue;
+        if ("nullValue" in v) return null;
+        if ("arrayValue" in v) return (v.arrayValue.values || []).map(fromFsValue);
+        if ("mapValue" in v) return fromFsFields(v.mapValue.fields || {});
+        return null;
+      }
+
+      function fromFsFields(fields) {
+        const out = {};
+        Object.keys(fields || {}).forEach((k) => {
+          out[k] = fromFsValue(fields[k]);
+        });
+        return out;
+      }
+
+      function fromFsDoc(docObj) {
+        const name = docObj.name || "";
+        const id = name.split("/").pop() || "";
+        return Object.assign({ id: id }, fromFsFields(docObj.fields || {}));
+      }
+
+      function toFsValue(val) {
+        if (val === null || val === undefined) return { nullValue: null };
+        if (typeof val === "string") return { stringValue: val };
+        if (typeof val === "boolean") return { booleanValue: val };
+        if (typeof val === "number") {
+          return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+        }
+        if (Array.isArray(val)) return { arrayValue: { values: val.map(toFsValue) } };
+        if (typeof val === "object") {
+          const fields = {};
+          Object.keys(val).forEach((k) => { fields[k] = toFsValue(val[k]); });
+          return { mapValue: { fields: fields } };
+        }
+        return { stringValue: String(val) };
+      }
+
+      function toFsFields(obj) {
+        const fields = {};
+        Object.keys(obj || {}).forEach((k) => { fields[k] = toFsValue(obj[k]); });
+        return fields;
+      }
+
+      async function getBearerToken() {
+        if (authMode === "google" && firebaseAuth && firebaseAuth.currentUser) {
+          return await firebaseAuth.currentUser.getIdToken();
+        }
+        if (!manualToken) throw new Error("Not authenticated");
+        const claims = decodeJwtPayload(manualToken);
+        if (claims && claims.exp && Date.now() / 1000 > claims.exp) {
+          throw new Error("Admin Token expired (1h limit). Copy a fresh token from the Android App.");
+        }
+        return manualToken;
+      }
+
+      async function fsRequest(url, options) {
+        const token = await getBearerToken();
+        const res = await fetch(url, Object.assign({}, options || {}, {
+          headers: Object.assign({
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+          }, (options && options.headers) || {})
+        }));
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = (data && data.error && data.error.message) ? data.error.message : ("HTTP " + res.status);
+          throw new Error(msg);
+        }
+        return data;
+      }
+
+      async function fsListCollection(colPath) {
+        let docs = [];
+        let pageToken = "";
+        do {
+          const qs = "?pageSize=300" + (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "");
+          const res = await fsRequest(REST_BASE + "/" + colPath + qs);
+          if (Array.isArray(res.documents)) {
+            docs = docs.concat(res.documents.map(fromFsDoc));
+          }
+          pageToken = res.nextPageToken || "";
+        } while (pageToken);
+        return docs;
+      }
+
+      async function fsGetDoc(docPath) {
+        const token = await getBearerToken();
+        const res = await fetch(REST_BASE + "/" + docPath, {
+          headers: { "Authorization": "Bearer " + token }
+        });
+        if (res.status === 404) return null;
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = (data && data.error && data.error.message) ? data.error.message : ("HTTP " + res.status);
+          throw new Error(msg);
+        }
+        return fromFsDoc(data);
+      }
+
+      async function fsCommit(writes) {
+        if (!writes || writes.length === 0) return;
+        for (let i = 0; i < writes.length; i += 400) {
+          await fsRequest(REST_BASE + ":commit", {
+            method: "POST",
+            body: JSON.stringify({ writes: writes.slice(i, i + 400) })
+          });
+        }
+      }
+
+      function makeUpdateWrite(docPath, fieldsObj, maskKeys, serverTimestampFields) {
+        const w = {
+          update: {
+            name: DOCS_ROOT + "/" + docPath,
+            fields: toFsFields(fieldsObj)
+          }
+        };
+        if (maskKeys && maskKeys.length > 0) {
+          w.updateMask = { fieldPaths: maskKeys };
+        }
+        if (serverTimestampFields && serverTimestampFields.length > 0) {
+          w.updateTransforms = serverTimestampFields.map((fp) => ({
+            fieldPath: fp,
+            setToServerValue: "REQUEST_TIME"
+          }));
+        }
+        return w;
+      }
+
+      function makeDeleteWrite(docPath) {
+        return { delete: DOCS_ROOT + "/" + docPath };
+      }
+
+      function openModal(opts) {
+        return new Promise((resolve) => {
+          const backdrop = document.getElementById("modalBackdrop");
+          const titleEl = document.getElementById("modalTitle");
+          const bodyEl = document.getElementById("modalBody");
+          const inputEl = document.getElementById("modalInput");
+          const cancelBtn = document.getElementById("modalCancelBtn");
+          const confirmBtn = document.getElementById("modalConfirmBtn");
+
+          titleEl.textContent = opts.title || "Confirm";
+          bodyEl.textContent = opts.body || "";
+          confirmBtn.textContent = opts.confirmText || "Confirm";
+          confirmBtn.className = opts.danger ? "btn btn-danger-solid" : "btn btn-primary";
+
+          if (opts.showInput) {
+            inputEl.classList.remove("hidden");
+            inputEl.placeholder = opts.inputPlaceholder || "";
+            inputEl.value = opts.inputValue || "";
+          } else {
+            inputEl.classList.add("hidden");
+            inputEl.value = "";
+          }
+
+          backdrop.classList.remove("hidden");
+
+          function cleanup(result) {
+            backdrop.classList.add("hidden");
+            cancelBtn.removeEventListener("click", onCancel);
+            confirmBtn.removeEventListener("click", onConfirm);
+            resolve(result);
+          }
+
+          function onCancel() { cleanup(null); }
+          function onConfirm() { cleanup({ confirmed: true, value: inputEl.value.trim() }); }
+
+          cancelBtn.addEventListener("click", onCancel);
+          confirmBtn.addEventListener("click", onConfirm);
+        });
+      }
+
+      async function verifyAdminAndOpenDashboard(uid, email, emailVerified) {
+        let allowed = Boolean(email && email.toLowerCase() === PRIMARY_ADMIN_EMAIL && emailVerified);
+        if (!allowed) {
+          try {
+            const adminDoc = await fsGetDoc("admins/" + uid);
+            allowed = Boolean(adminDoc);
+          } catch {
+            allowed = false;
+          }
+        }
+        if (!allowed) {
+          throw new Error("Access Denied: Account \"" + (email || uid) + "\" is NOT authorized. Only " + PRIMARY_ADMIN_EMAIL + " is allowed.");
+        }
+
+        currentAdmin = { uid: uid, email: email || uid };
+        document.getElementById("adminEmailLabel").textContent = currentAdmin.email;
+        document.getElementById("authView").classList.add("hidden");
+        document.getElementById("dashboardView").classList.remove("hidden");
+        await refreshAllData(true);
+        startPolling();
+      }
+
+      function stopPolling() {
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }
+
+      function startPolling() {
+        stopPolling();
+        pollTimer = setInterval(() => {
+          refreshAllData(false);
+        }, 3500);
+      }
+
+      async function refreshAllData(showErrorToast) {
+        if (!currentAdmin) return;
+        try {
+          const [users, chats, statuses, calls, cfg, admins] = await Promise.all([
+            fsListCollection("users"),
+            fsListCollection("chats"),
+            fsListCollection("statuses"),
+            fsListCollection("calls"),
+            fsGetDoc("app_config/global").catch(() => null),
+            fsListCollection("admins").catch(() => [])
+          ]);
+
+          usersList = users.sort((a, b) => Number(Boolean(b.onlineStatus)) - Number(Boolean(a.onlineStatus)) ||
+            (a.displayName || "").localeCompare(b.displayName || ""));
+          chatsList = chats.sort((a, b) => tsEpochSec(b.updatedAt) - tsEpochSec(a.updatedAt));
+          statusesList = statuses.sort((a, b) => tsEpochSec(b.createdAt) - tsEpochSec(a.createdAt));
+          callsList = calls.sort((a, b) => tsEpochSec(b.createdAt) - tsEpochSec(a.createdAt));
+          adminsList = admins;
+
+          renderStats();
+          renderUsersTable();
+          renderChatsList();
+          renderStatuses();
+          renderCallsTable();
+          renderAdminsList();
+
+          if (cfg) {
+            const activeEl = document.activeElement;
+            if (activeEl !== document.getElementById("broadcastBannerInput")) {
+              document.getElementById("broadcastBannerInput").value = cfg.broadcastBanner || "";
+            }
+            if (activeEl !== document.getElementById("maintenanceMessageInput")) {
+              document.getElementById("maintenanceMessageInput").value = cfg.maintenanceMessage || "";
+            }
+            document.getElementById("maintenanceModeToggle").checked = Boolean(cfg.maintenanceMode);
+            document.getElementById("allowRegistrationsToggle").checked = cfg.allowNewRegistrations !== false;
+            document.getElementById("configLastUpdated").textContent =
+              "Last updated by " + (cfg.updatedBy || "Admin") + " • " + formatTs(cfg.updatedAt);
+          }
+
+          if (selectedChatId) {
+            const stillThere = chatsList.find((c) => c.id === selectedChatId);
+            if (stillThere) {
+              await loadChatMessages(selectedChatId);
+            }
+          }
+          document.getElementById("liveStatusText").textContent = currentLang === "bn" ? "লাইভ কানেক্টেড" : "Live Connected";
+        } catch (err) {
+          document.getElementById("liveStatusText").textContent = "Sync paused";
+          if (showErrorToast) showToast("Sync error: " + err.message, true);
+        }
+      }
+
+      document.getElementById("refreshNowBtn").addEventListener("click", () => {
+        refreshAllData(true);
+        showToast("Refreshed!");
+      });
+
+      // Auth Method 1: Copy-Paste Token Unlock (works everywhere)
+      document.getElementById("tokenSignInBtn").addEventListener("click", async () => {
+        clearAuthError();
+        const raw = document.getElementById("adminTokenInput").value.trim();
+        if (!raw) return showAuthError("Please paste the Admin Session Token copied from your app.");
+        const claims = decodeJwtPayload(raw);
+        if (!claims || !claims.sub) {
+          return showAuthError("Invalid token format. Copy the token directly from the Admin Panel inside the Android app.");
+        }
+        if (claims.exp && Date.now() / 1000 > claims.exp) {
+          return showAuthError("This token has expired. Open the Android app and copy a fresh token.");
+        }
+        try {
+          authMode = "token";
+          manualToken = raw;
+          const isGoogleProvider = Boolean(claims.firebase && claims.firebase.sign_in_provider === "google.com");
+          await verifyAdminAndOpenDashboard(
+            claims.user_id || claims.sub,
+            String(claims.email || "").trim(),
+            Boolean(claims.email_verified || isGoogleProvider)
+          );
+        } catch (err) {
+          authMode = null;
+          manualToken = null;
+          showAuthError(err.message);
+        }
+      });
+
+      // Auth Method 2: Google Sign-In Popup (when hosted on HTTP/HTTPS)
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = src;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      async function ensureCompatAuth() {
+        if (firebaseAuth) return firebaseAuth;
+        await loadScript("https://www.gstatic.com/firebasejs/11.3.1/firebase-app-compat.js");
+        await loadScript("https://www.gstatic.com/firebasejs/11.3.1/firebase-auth-compat.js");
+        if (!window.firebase.apps.length) {
+          window.firebase.initializeApp(firebaseConfig);
+        }
+        firebaseAuth = window.firebase.auth();
+        firebaseAuth.onAuthStateChanged(async (user) => {
+          if (!user) return;
+          try {
+            authMode = "google";
+            await verifyAdminAndOpenDashboard(user.uid, user.email || "", Boolean(user.emailVerified));
+          } catch (err) {
+            showAuthError(err.message);
+            await firebaseAuth.signOut();
+          }
+        });
+        return firebaseAuth;
+      }
+
+      if (isHttpProtocol) {
+        ensureCompatAuth().catch(() => {});
+      }
+
+      document.getElementById("googleSignInBtn").addEventListener("click", async () => {
+        clearAuthError();
+        if (!isHttpProtocol) {
+          return showAuthError("Google Sign-In requires HTTP/HTTPS. Use Method 1 (Admin Token) above for direct file:// usage.");
+        }
+        try {
+          const authInst = await ensureCompatAuth();
+          const provider = new window.firebase.auth.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: "select_account" });
+          await authInst.signInWithPopup(provider);
+        } catch (err) {
+          showAuthError(err.message || "Google Sign-In failed.");
+        }
+      });
+
+      document.getElementById("signOutBtn").addEventListener("click", async () => {
+        stopPolling();
+        currentAdmin = null;
+        manualToken = null;
+        authMode = null;
+        document.getElementById("adminTokenInput").value = "";
+        if (firebaseAuth && firebaseAuth.currentUser) {
+          await firebaseAuth.signOut().catch(() => {});
+        }
+        document.getElementById("dashboardView").classList.add("hidden");
+        document.getElementById("authView").classList.remove("hidden");
+      });
+
+      // Render Stats
+      function renderStats() {
+        const total = usersList.length;
+        const banned = usersList.filter((u) => Boolean(u.banned)).length;
+        const online = usersList.filter((u) => !u.banned && Boolean(u.onlineStatus)).length;
+        const offline = Math.max(0, total - online - banned);
+        const groups = chatsList.filter((c) => Boolean(c.groupChat)).length;
+
+        document.getElementById("statTotalUsers").textContent = String(total);
+        document.getElementById("statOnlineUsers").textContent = String(online);
+        document.getElementById("statOfflineUsers").textContent = String(offline);
+        document.getElementById("statBannedUsers").textContent = String(banned);
+        document.getElementById("statTotalChats").textContent = String(chatsList.length);
+        document.getElementById("statGroupNote").textContent = groups + (currentLang === "bn" ? " গ্রুপ চ্যাট" : " group chats");
+        document.getElementById("statCallsStatuses").textContent = callsList.length + " / " + statusesList.length;
+
+        const pOnline = total ? Math.round((online / total) * 100) : 0;
+        const pBanned = total ? Math.round((banned / total) * 100) : 0;
+        const pOffline = total ? Math.max(0, 100 - pOnline - pBanned) : 0;
+
+        document.getElementById("barOnline").style.width = pOnline + "%";
+        document.getElementById("barOffline").style.width = pOffline + "%";
+        document.getElementById("barBanned").style.width = pBanned + "%";
+        document.getElementById("ratioLegend").textContent =
+          "Online " + pOnline + "% • Offline " + pOffline + "% • Banned " + pBanned + "%";
+      }
+
+      // Render Users
+      function renderUsersTable() {
+        const tbody = document.getElementById("usersTableBody");
+        const empty = document.getElementById("usersEmpty");
+        tbody.replaceChildren();
+
+        const query = document.getElementById("userSearchInput").value.trim().toLowerCase();
+        const filtered = usersList.filter((u) => {
+          if (userFilter === "online" && (u.banned || !u.onlineStatus)) return false;
+          if (userFilter === "offline" && (u.banned || u.onlineStatus)) return false;
+          if (userFilter === "banned" && !u.banned) return false;
+          if (!query) return true;
+          return (
+            (u.displayName || "").toLowerCase().includes(query) ||
+            (u.phoneNumber || "").toLowerCase().includes(query) ||
+            (u.normalizedPhone || "").toLowerCase().includes(query) ||
+            (u.id || "").toLowerCase().includes(query)
+          );
+        });
+
+        if (filtered.length === 0) {
+          empty.classList.remove("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+
+        filtered.forEach((user) => {
+          const tr = document.createElement("tr");
+
+          const tdUser = document.createElement("td");
+          const cell = document.createElement("div");
+          cell.className = "user-cell";
+          const avatar = document.createElement("div");
+          avatar.className = "avatar";
+          avatar.textContent = ((user.displayName || "U").trim().charAt(0) || "U").toUpperCase();
+          const meta = document.createElement("div");
+          const nameEl = document.createElement("div");
+          nameEl.style.fontWeight = "700";
+          nameEl.textContent = user.displayName || "Unnamed";
+          const uidEl = document.createElement("div");
+          uidEl.className = "uid-mono";
+          uidEl.textContent = user.id;
+          const aboutEl = document.createElement("div");
+          aboutEl.style.fontSize = "0.76rem";
+          aboutEl.style.color = "var(--muted)";
+          aboutEl.textContent = user.about || "";
+          meta.append(nameEl, uidEl, aboutEl);
+          cell.append(avatar, meta);
+          tdUser.appendChild(cell);
+
+          const tdPhone = document.createElement("td");
+          const phoneMain = document.createElement("div");
+          phoneMain.textContent = user.phoneNumber || "—";
+          const phoneSub = document.createElement("div");
+          phoneSub.className = "uid-mono";
+          phoneSub.textContent = user.normalizedPhone ? ("Key: " + user.normalizedPhone) : "";
+          tdPhone.append(phoneMain, phoneSub);
+
+          const tdPres = document.createElement("td");
+          const presBadge = document.createElement("span");
+          if (user.onlineStatus && !user.banned) {
+            presBadge.className = "badge badge-online";
+            presBadge.textContent = "● Online";
+          } else {
+            presBadge.className = "badge badge-offline";
+            presBadge.textContent = "○ Offline";
+          }
+          tdPres.appendChild(presBadge);
+
+          const tdStatus = document.createElement("td");
+          const statusBadge = document.createElement("span");
+          if (user.banned) {
+            statusBadge.className = "badge badge-banned";
+            statusBadge.textContent = "Banned";
+            tdStatus.appendChild(statusBadge);
+            if (user.banReason) {
+              const reasonEl = document.createElement("div");
+              reasonEl.style.fontSize = "0.75rem";
+              reasonEl.style.color = "#fca5a5";
+              reasonEl.style.marginTop = "4px";
+              reasonEl.textContent = user.banReason;
+              tdStatus.appendChild(reasonEl);
+            }
+          } else {
+            statusBadge.className = "badge badge-online";
+            statusBadge.textContent = "Active";
+            tdStatus.appendChild(statusBadge);
+          }
+
+          const tdSec = document.createElement("td");
+          if (user.appPinHash) {
+            const pinBadge = document.createElement("span");
+            pinBadge.className = "badge badge-pin";
+            pinBadge.textContent = "PIN Lock ON";
+            tdSec.appendChild(pinBadge);
+          } else {
+            const noPin = document.createElement("span");
+            noPin.style.fontSize = "0.76rem";
+            noPin.style.color = "var(--muted)";
+            noPin.textContent = "No PIN";
+            tdSec.appendChild(noPin);
+          }
+          const seenEl = document.createElement("div");
+          seenEl.style.fontSize = "0.75rem";
+          seenEl.style.color = "var(--muted)";
+          seenEl.style.marginTop = "4px";
+          seenEl.textContent = formatTs(user.lastSeenAt || user.updatedAt);
+          tdSec.appendChild(seenEl);
+
+          const tdAct = document.createElement("td");
+          const actWrap = document.createElement("div");
+          actWrap.style.display = "flex";
+          actWrap.style.flexWrap = "wrap";
+          actWrap.style.gap = "6px";
+
+          const banBtn = document.createElement("button");
+          banBtn.className = user.banned ? "btn btn-success btn-sm" : "btn btn-danger btn-sm";
+          banBtn.textContent = user.banned ? "Unban" : "Ban";
+          banBtn.addEventListener("click", () => toggleBanUser(user));
+
+          const offlineBtn = document.createElement("button");
+          offlineBtn.className = "btn btn-ghost btn-sm";
+          offlineBtn.textContent = user.onlineStatus ? "Set Offline" : "Set Online";
+          offlineBtn.addEventListener("click", () => toggleUserPresence(user));
+
+          const editBtn = document.createElement("button");
+          editBtn.className = "btn btn-ghost btn-sm";
+          editBtn.textContent = "Edit Name";
+          editBtn.addEventListener("click", () => editUserName(user));
+
+          actWrap.append(banBtn, offlineBtn, editBtn);
+
+          if (user.appPinHash) {
+            const pinResetBtn = document.createElement("button");
+            pinResetBtn.className = "btn btn-warn btn-sm";
+            pinResetBtn.textContent = "Reset PIN";
+            pinResetBtn.addEventListener("click", () => resetUserPin(user));
+            actWrap.appendChild(pinResetBtn);
+          }
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn btn-danger btn-sm";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", () => deleteUserAccount(user));
+          actWrap.appendChild(delBtn);
+
+          tdAct.appendChild(actWrap);
+          tr.append(tdUser, tdPhone, tdPres, tdStatus, tdSec, tdAct);
+          tbody.appendChild(tr);
+        });
+      }
+
+      async function toggleBanUser(user) {
+        if (user.banned) {
+          const res = await openModal({
+            title: "Unban User: " + (user.displayName || user.id),
+            body: "এই ইউজারকে আনব্যান করলে সে আবার চ্যাট ও কল করতে পারবে।",
+            confirmText: "Unban Now"
+          });
+          if (!res) return;
+          try {
+            await fsCommit([
+              makeUpdateWrite("users/" + user.id, { banned: false, banReason: "" }, ["banned", "banReason"], ["updatedAt"])
+            ]);
+            showToast((user.displayName || user.id) + " unbanned.");
+            await refreshAllData(false);
+          } catch (err) {
+            showToast("Error: " + err.message, true);
+          }
+        } else {
+          const res = await openModal({
+            title: "Ban User: " + (user.displayName || user.id),
+            body: "ইউজারের অ্যাপ তাৎক্ষণিকভাবে লক হয়ে যাবে। নিচে ব্যানের কারণ লিখুন:",
+            showInput: true,
+            inputPlaceholder: "e.g., Violated community rules",
+            inputValue: "Blocked by Admin",
+            confirmText: "Ban User",
+            danger: true
+          });
+          if (!res) return;
+          const reason = (res.value || "Blocked by Admin").slice(0, 200);
+          try {
+            const writes = [
+              makeUpdateWrite("users/" + user.id, { banned: true, banReason: reason, onlineStatus: false }, ["banned", "banReason", "onlineStatus"], ["updatedAt"])
+            ];
+            if (user.normalizedPhone) {
+              writes.push(makeUpdateWrite("phone_directory/" + user.normalizedPhone, { onlineStatus: false }, ["onlineStatus"], ["updatedAt"]));
+            }
+            await fsCommit(writes);
+            showToast((user.displayName || user.id) + " banned.");
+            await refreshAllData(false);
+          } catch (err) {
+            showToast("Error: " + err.message, true);
+          }
+        }
+      }
+
+      async function toggleUserPresence(user) {
+        const next = !Boolean(user.onlineStatus);
+        try {
+          const writes = [
+            makeUpdateWrite("users/" + user.id, { onlineStatus: next }, ["onlineStatus"], ["updatedAt"])
+          ];
+          if (user.normalizedPhone) {
+            writes.push(makeUpdateWrite("phone_directory/" + user.normalizedPhone, { onlineStatus: next }, ["onlineStatus"], ["updatedAt"]));
+          }
+          await fsCommit(writes);
+          showToast("Updated online status.");
+          await refreshAllData(false);
+        } catch (err) {
+          showToast("Error: " + err.message, true);
+        }
+      }
+
+      async function editUserName(user) {
+        const res = await openModal({
+          title: "Rename User",
+          body: "Enter new display name (max 50 chars):",
+          showInput: true,
+          inputValue: user.displayName || "",
+          confirmText: "Save Name"
+        });
+        if (!res) return;
+        const cleanName = res.value.trim().slice(0, 50);
+        if (!cleanName) return showToast("Name cannot be empty.", true);
+        try {
+          const writes = [
+            makeUpdateWrite("users/" + user.id, { displayName: cleanName }, ["displayName"], ["updatedAt"])
+          ];
+          if (user.normalizedPhone) {
+            writes.push(makeUpdateWrite("phone_directory/" + user.normalizedPhone, { displayName: cleanName }, ["displayName"], ["updatedAt"]));
+          }
+          await fsCommit(writes);
+          showToast("Display name updated.");
+          await refreshAllData(false);
+        } catch (err) {
+          showToast("Error: " + err.message, true);
+        }
+      }
+
+      async function resetUserPin(user) {
+        const res = await openModal({
+          title: "Reset User App PIN",
+          body: "Clear App Lock PIN for " + (user.displayName || user.id) + "?",
+          confirmText: "Clear PIN",
+          danger: true
+        });
+        if (!res) return;
+        try {
+          await fsCommit([
+            makeUpdateWrite("users/" + user.id, { appPinHash: "", recoveryHint: "" }, ["appPinHash", "recoveryHint"], ["updatedAt"])
+          ]);
+          showToast("App PIN cleared.");
+          await refreshAllData(false);
+        } catch (err) {
+          showToast("Error: " + err.message, true);
+        }
+      }
+
+      async function deleteUserAccount(user) {
+        const res = await openModal({
+          title: "Delete User Data",
+          body: "Delete profile & phone directory record for " + (user.displayName || user.id) + "? This cannot be undone.",
+          confirmText: "Delete Permanently",
+          danger: true
+        });
+        if (!res) return;
+        try {
+          const writes = [makeDeleteWrite("users/" + user.id)];
+          if (user.normalizedPhone) writes.push(makeDeleteWrite("phone_directory/" + user.normalizedPhone));
+          await fsCommit(writes);
+          showToast("User profile removed.");
+          await refreshAllData(false);
+        } catch (err) {
+          showToast("Error: " + err.message, true);
+        }
+      }
+
+      // Bulk Actions
+      document.getElementById("banAllBtn").addEventListener("click", async () => {
+        const targets = usersList.filter((u) => u.id !== currentAdmin?.uid && !u.banned);
+        if (targets.length === 0) return showToast("No active non-admin users to ban.");
+        const res = await openModal({
+          title: "সবাইকে ব্যান করুন (Ban All " + targets.length + " Users)",
+          body: "আপনি কি নিশ্চিত যে সব ইউজারকে একসাথে ব্যান করতে চান? (আপনার নিজের অ্যাডমিন অ্যাকাউন্ট বাদ থাকবে)",
+          showInput: true,
+          inputValue: "Global lock by Admin",
+          inputPlaceholder: "Ban reason...",
+          confirmText: "Ban All Users",
+          danger: true
+        });
+        if (!res) return;
+        const reason = (res.value || "Global lock by Admin").slice(0, 200);
+        try {
+          const writes = targets.map((u) =>
+            makeUpdateWrite("users/" + u.id, { banned: true, banReason: reason, onlineStatus: false }, ["banned", "banReason", "onlineStatus"], ["updatedAt"])
+          );
+          await fsCommit(writes);
+          showToast(targets.length + " users banned.");
+          await refreshAllData(false);
+        } catch (err) {
+          showToast("Bulk ban failed: " + err.message, true);
+        }
+      });
+
+      document.getElementById("unbanAllBtn").addEventListener("click", async () => {
+        const targets = usersList.filter((u) => Boolean(u.banned));
+        if (targets.length === 0) return showToast("No banned users found.");
+        const res = await openModal({
+          title: "সবাইকে আনব্যান করুন (Unban " + targets.length + " Users)",
+          body: "ব্যান করা সব ইউজারকে কি আবার আনব্যান করবেন?",
+          confirmText: "Unban All"
+        });
+        if (!res) return;
+        try {
+          const writes = targets.map((u) =>
+            makeUpdateWrite("users/" + u.id, { banned: false, banReason: "" }, ["banned", "banReason"], ["updatedAt"])
+          );
+          await fsCommit(writes);
+          showToast(targets.length + " users unbanned.");
+          await refreshAllData(false);
+        } catch (err) {
+          showToast("Bulk unban failed: " + err.message, true);
+        }
+      });
+
+      document.getElementById("forceAllOfflineBtn").addEventListener("click", async () => {
+        const targets = usersList.filter((u) => Boolean(u.onlineStatus));
+        if (targets.length === 0) return showToast("All users are already offline.");
+        try {
+          const writes = targets.map((u) =>
+            makeUpdateWrite("users/" + u.id, { onlineStatus: false }, ["onlineStatus"], ["updatedAt"])
+          );
+          await fsCommit(writes);
+          showToast("Marked " + targets.length + " users offline.");
+          await refreshAllData(false);
+        } catch (err) {
+          showToast("Failed: " + err.message, true);
+        }
+      });
+
+      // Search & Filters
+      document.getElementById("userSearchInput").addEventListener("input", renderUsersTable);
+      document.querySelectorAll(".filter-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          document.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          userFilter = pill.getAttribute("data-filter");
+          renderUsersTable();
+        });
+      });
+
+      // Chats & Messages
+      function renderChatsList() {
+        const container = document.getElementById("chatsListContainer");
+        document.getElementById("chatsCountPill").textContent = String(chatsList.length);
+        container.replaceChildren();
+
+        if (chatsList.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "No chats yet.";
+          container.appendChild(empty);
+          return;
+        }
+
+        chatsList.forEach((chat) => {
+          const div = document.createElement("div");
+          div.className = "chat-list-item" + (selectedChatId === chat.id ? " active" : "");
+
+          const titleRow = document.createElement("div");
+          titleRow.style.display = "flex";
+          titleRow.style.justifyContent = "space-between";
+          titleRow.style.gap = "8px";
+
+          const title = document.createElement("strong");
+          const names = Object.values(chat.memberNames || {}).join(" • ");
+          title.textContent = chat.groupChat ? ("[Group] " + (chat.title || "Group")) : (names || chat.id);
+
+          const count = document.createElement("span");
+          count.className = "badge badge-offline";
+          count.textContent = ((chat.memberUids || []).length) + " members";
+          titleRow.append(title, count);
+
+          const last = document.createElement("div");
+          last.style.fontSize = "0.8rem";
+          last.style.color = "var(--muted)";
+          last.style.marginTop = "4px";
+          last.textContent = chat.lastMessageText || "—";
+
+          div.append(titleRow, last);
+          div.addEventListener("click", () => selectChat(chat));
+          container.appendChild(div);
+        });
+      }
+
+      async function selectChat(chat) {
+        selectedChatId = chat.id;
+        renderChatsList();
+        const names = Object.values(chat.memberNames || {}).join(" & ");
+        document.getElementById("selectedChatTitle").textContent =
+          chat.groupChat ? ("Group: " + (chat.title || chat.id)) : ("Chat: " + (names || chat.id));
+        document.getElementById("deleteSelectedChatBtn").classList.remove("hidden");
+        await loadChatMessages(chat.id);
+      }
+
+      async function loadChatMessages(chatId) {
+        try {
+          const msgs = await fsListCollection("chats/" + chatId + "/messages");
+          msgs.sort((a, b) => tsEpochSec(a.createdAt) - tsEpochSec(b.createdAt));
+          renderMessagesPane(chatId, msgs);
+        } catch (err) {
+          showToast("Failed loading messages: " + err.message, true);
+        }
+      }
+
+      function renderMessagesPane(chatId, msgs) {
+        const pane = document.getElementById("messagesPane");
+        pane.replaceChildren();
+        if (msgs.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "No messages in this conversation yet.";
+          pane.appendChild(empty);
+          return;
+        }
+
+        msgs.forEach((m) => {
+          const card = document.createElement("div");
+          card.className = "msg-card";
+
+          const header = document.createElement("div");
+          header.className = "msg-header";
+          const sender = document.createElement("strong");
+          sender.style.color = "#6ee7b7";
+          sender.textContent = (m.senderName || "User") + " (" + (m.messageType || "TEXT") + ")";
+
+          const right = document.createElement("div");
+          right.style.display = "flex";
+          right.style.alignItems = "center";
+          right.style.gap = "8px";
+          const time = document.createElement("span");
+          time.style.color = "var(--muted)";
+          time.textContent = formatTs(m.createdAt);
+
+          const delMsgBtn = document.createElement("button");
+          delMsgBtn.className = "btn btn-danger btn-sm";
+          delMsgBtn.textContent = "Delete";
+          delMsgBtn.addEventListener("click", async () => {
+            try {
+              await fsCommit([makeDeleteWrite("chats/" + chatId + "/messages/" + m.id)]);
+              showToast("Message deleted.");
+              await loadChatMessages(chatId);
+            } catch (err) {
+              showToast("Error: " + err.message, true);
+            }
+          });
+
+          right.append(time, delMsgBtn);
+          header.append(sender, right);
+          card.appendChild(header);
+
+          const body = document.createElement("div");
+          body.textContent = m.deletedForAll ? "[Deleted message]" : (m.text || m.mediaName || "");
+          card.appendChild(body);
+
+          const imgUrl = (m.messageType === "IMAGE" || m.messageType === "VIDEO") ? safeImageDataUrl(m.mediaBase64) : null;
+          if (imgUrl && !m.deletedForAll) {
+            const img = document.createElement("img");
+            img.className = "msg-img";
+            img.src = imgUrl;
+            img.alt = m.messageType === "VIDEO" ? "Video preview" : "Message image";
+            card.appendChild(img);
+          }
+
+          if (m.messageType === "VOICE" && !m.deletedForAll) {
+            const audioUrl = safeAudioDataUrl(m.mediaBase64);
+            if (audioUrl) {
+              const audioWrap = document.createElement("div");
+              audioWrap.style.marginTop = "8px";
+              const audioLabel = document.createElement("div");
+              audioLabel.style.fontSize = "0.78rem";
+              audioLabel.style.color = "var(--muted)";
+              audioLabel.style.marginBottom = "4px";
+              audioLabel.textContent = "🎤 Voice Message (" + (m.mediaDurationSec || 0) + "s)";
+              const audioEl = document.createElement("audio");
+              audioEl.controls = true;
+              audioEl.preload = "metadata";
+              audioEl.style.width = "100%";
+              audioEl.src = audioUrl;
+              audioWrap.append(audioLabel, audioEl);
+              card.appendChild(audioWrap);
+            }
+          }
+
+          pane.appendChild(card);
+        });
+      }
+
+      document.getElementById("deleteSelectedChatBtn").addEventListener("click", async () => {
+        if (!selectedChatId) return;
+        const res = await openModal({
+          title: "Delete Chat Room",
+          body: "Delete this chat room and all messages inside it?",
+          confirmText: "Delete Chat",
+          danger: true
+        });
+        if (!res) return;
+        try {
+          const msgs = await fsListCollection("chats/" + selectedChatId + "/messages");
+          const writes = msgs.map((m) => makeDeleteWrite("chats/" + selectedChatId + "/messages/" + m.id));
+          writes.push(makeDeleteWrite("chats/" + selectedChatId));
+          await fsCommit(writes);
+          selectedChatId = null;
+          document.getElementById("selectedChatTitle").textContent = "Select a chat from the left";
+          document.getElementById("deleteSelectedChatBtn").classList.add("hidden");
+          document.getElementById("messagesPane").replaceChildren();
+          showToast("Chat room deleted.");
+          await refreshAllData(false);
+        } catch (err) {
+          showToast("Error: " + err.message, true);
+        }
+      });
+
+      // Statuses
+      function renderStatuses() {
+        const grid = document.getElementById("statusesGrid");
+        const empty = document.getElementById("statusesEmpty");
+        document.getElementById("statusesCountLabel").textContent = statusesList.length + " statuses";
+        grid.replaceChildren();
+
+        if (statusesList.length === 0) {
+          empty.classList.remove("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+
+        statusesList.forEach((st) => {
+          const card = document.createElement("div");
+          card.className = "item-card";
+
+          const head = document.createElement("div");
+          head.style.display = "flex";
+          head.style.justifyContent = "space-between";
+          head.style.alignItems = "center";
+          const owner = document.createElement("strong");
+          owner.textContent = (st.ownerName || "User") + " (" + (st.statusType || "TEXT") + ")";
+          const views = document.createElement("span");
+          views.className = "badge badge-offline";
+          views.textContent = ((st.viewerUids || []).length) + " views";
+          head.append(owner, views);
+
+          const phone = document.createElement("div");
+          phone.style.fontSize = "0.78rem";
+          phone.style.color = "var(--muted)";
+          phone.textContent = (st.ownerPhone || "") + " • " + formatTs(st.createdAt);
+
+          const caption = document.createElement("div");
+          const stickerStr = (st.stickers || []).join(" ");
+          caption.textContent = (st.caption || "(" + (st.statusType || "Story") + ")") + (stickerStr ? " " + stickerStr : "");
+
+          card.append(head, phone, caption);
+
+          if (st.musicTitle) {
+            const musicLine = document.createElement("div");
+            musicLine.style.fontSize = "0.78rem";
+            musicLine.style.color = "#10B981";
+            musicLine.textContent = "🎵 " + st.musicTitle;
+            card.appendChild(musicLine);
+          }
+          if (st.taggedNames && Object.keys(st.taggedNames).length > 0) {
+            const tagsLine = document.createElement("div");
+            tagsLine.style.fontSize = "0.78rem";
+            tagsLine.style.color = "var(--muted)";
+            tagsLine.textContent = "Tagged: " + Object.values(st.taggedNames).map((n) => "@" + n).join(", ");
+            card.appendChild(tagsLine);
+          }
+
+          const imgUrl = safeImageDataUrl(st.mediaBase64);
+          if (imgUrl) {
+            const img = document.createElement("img");
+            img.className = "msg-img";
+            img.src = imgUrl;
+            img.alt = "Status media preview";
+            card.appendChild(img);
+          }
+          if (st.audioBase64) {
+            const audioEl = document.createElement("audio");
+            audioEl.controls = true;
+            audioEl.src = "data:audio/mp4;base64," + st.audioBase64;
+            audioEl.style.width = "100%";
+            audioEl.style.marginTop = "6px";
+            card.appendChild(audioEl);
+          }
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn btn-danger btn-sm";
+          delBtn.textContent = "Delete Status";
+          delBtn.addEventListener("click", async () => {
+            try {
+              await fsCommit([makeDeleteWrite("statuses/" + st.id)]);
+              showToast("Status deleted.");
+              await refreshAllData(false);
+            } catch (err) {
+              showToast("Error: " + err.message, true);
+            }
+          });
+          card.appendChild(delBtn);
+          grid.appendChild(card);
+        });
+      }
+
+      // Calls
+      function renderCallsTable() {
+        const tbody = document.getElementById("callsTableBody");
+        const empty = document.getElementById("callsEmpty");
+        document.getElementById("callsCountLabel").textContent = callsList.length + " calls";
+        tbody.replaceChildren();
+
+        if (callsList.length === 0) {
+          empty.classList.remove("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+
+        callsList.forEach((c) => {
+          const tr = document.createElement("tr");
+          const c1 = document.createElement("td");
+          c1.textContent = (c.callerName || "") + " (" + (c.callerPhone || "") + ")";
+          const c2 = document.createElement("td");
+          c2.textContent = (c.calleeName || "") + " (" + (c.calleePhone || "") + ")";
+          const c3 = document.createElement("td");
+          c3.textContent = c.callType || "AUDIO";
+          const c4 = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = (c.callStatus === "RINGING" || c.callStatus === "ACTIVE") ? "badge badge-online" : "badge badge-offline";
+          badge.textContent = c.callStatus || "ENDED";
+          c4.appendChild(badge);
+          const c5 = document.createElement("td");
+          c5.textContent = (c.durationSec || 0) + "s";
+          const c6 = document.createElement("td");
+          c6.textContent = formatTs(c.createdAt);
+
+          const c7 = document.createElement("td");
+          const actWrap = document.createElement("div");
+          actWrap.style.display = "flex";
+          actWrap.style.gap = "6px";
+
+          if (c.callStatus === "RINGING" || c.callStatus === "ACTIVE") {
+            const endBtn = document.createElement("button");
+            endBtn.className = "btn btn-warn btn-sm";
+            endBtn.textContent = "Force End";
+            endBtn.addEventListener("click", async () => {
+              await fsCommit([makeUpdateWrite("calls/" + c.id, { callStatus: "ENDED" }, ["callStatus"], ["updatedAt"])]);
+              showToast("Call ended by Admin.");
+              await refreshAllData(false);
+            });
+            actWrap.appendChild(endBtn);
+          }
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn btn-danger btn-sm";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", async () => {
+            await fsCommit([makeDeleteWrite("calls/" + c.id)]);
+            showToast("Call record deleted.");
+            await refreshAllData(false);
+          });
+          actWrap.appendChild(delBtn);
+          c7.appendChild(actWrap);
+
+          tr.append(c1, c2, c3, c4, c5, c6, c7);
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Global System Config
+      async function saveSystemConfig() {
+        const broadcastBanner = document.getElementById("broadcastBannerInput").value.trim().slice(0, 400);
+        const maintenanceMode = document.getElementById("maintenanceModeToggle").checked;
+        const maintenanceMessage = (document.getElementById("maintenanceMessageInput").value.trim() || "We are currently upgrading our servers. Please check back shortly.").slice(0, 400);
+        const allowNewRegistrations = document.getElementById("allowRegistrationsToggle").checked;
+
+        try {
+          await fsCommit([
+            makeUpdateWrite(
+              "app_config/global",
+              {
+                broadcastBanner: broadcastBanner,
+                maintenanceMode: maintenanceMode,
+                maintenanceMessage: maintenanceMessage,
+                allowNewRegistrations: allowNewRegistrations,
+                updatedBy: currentAdmin?.email || currentAdmin?.uid || "Admin"
+              },
+              null,
+              ["updatedAt"]
+            )
+          ]);
+          showToast("System settings published live to all users!");
+          await refreshAllData(false);
+        } catch (err) {
+          showToast("Error saving config: " + err.message, true);
+        }
+      }
+
+      document.getElementById("saveSystemConfigBtn").addEventListener("click", saveSystemConfig);
+      document.getElementById("maintenanceModeToggle").addEventListener("change", saveSystemConfig);
+      document.getElementById("allowRegistrationsToggle").addEventListener("change", saveSystemConfig);
+      document.getElementById("clearBroadcastBtn").addEventListener("click", () => {
+        document.getElementById("broadcastBannerInput").value = "";
+        saveSystemConfig();
+      });
+
+      // Admins Team
+      function renderAdminsList() {
+        const listEl = document.getElementById("adminsListContainer");
+        listEl.replaceChildren();
+        if (adminsList.length === 0) {
+          const p = document.createElement("div");
+          p.style.color = "var(--muted)";
+          p.style.fontSize = "0.86rem";
+          p.textContent = "No additional co-admins added yet.";
+          listEl.appendChild(p);
+          return;
+        }
+        adminsList.forEach((a) => {
+          const row = document.createElement("div");
+          row.style.display = "flex";
+          row.style.justifyContent = "space-between";
+          row.style.alignItems = "center";
+          row.style.padding = "10px";
+          row.style.background = "var(--surface)";
+          row.style.borderRadius = "10px";
+          const info = document.createElement("div");
+          const uidTxt = document.createElement("div");
+          uidTxt.className = "uid-mono";
+          uidTxt.textContent = a.id;
+          const emailTxt = document.createElement("div");
+          emailTxt.style.fontSize = "0.84rem";
+          emailTxt.textContent = a.email || "Co-Admin";
+          info.append(emailTxt, uidTxt);
+
+          const rmBtn = document.createElement("button");
+          rmBtn.className = "btn btn-danger btn-sm";
+          rmBtn.textContent = "Remove";
+          rmBtn.addEventListener("click", async () => {
+            await fsCommit([makeDeleteWrite("admins/" + a.id)]);
+            showToast("Co-admin removed.");
+            await refreshAllData(false);
+          });
+          row.append(info, rmBtn);
+          listEl.appendChild(row);
+        });
+      }
+
+      document.getElementById("addAdminBtn").addEventListener("click", async () => {
+        const uid = document.getElementById("newAdminUidInput").value.trim();
+        const email = document.getElementById("newAdminEmailInput").value.trim();
+        if (!/^[a-zA-Z0-9_-]{1,128}$/.test(uid)) {
+          return showToast("Invalid UID format.", true);
+        }
+        try {
+          await fsCommit([
+            makeUpdateWrite("admins/" + uid, { email: email || "Co-Admin", note: "Added by Master Admin" }, null, ["createdAt"])
+          ]);
+          document.getElementById("newAdminUidInput").value = "";
+          document.getElementById("newAdminEmailInput").value = "";
+          showToast("Co-admin added!");
+          await refreshAllData(false);
+        } catch (err) {
+          showToast("Failed: " + err.message, true);
+        }
+      });
+
+      // CSV Export
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const headers = ["UID", "DisplayName", "PhoneNumber", "Online", "Banned", "BanReason", "PinEnabled", "About"];
+        const rows = usersList.map((u) => [
+          u.id,
+          u.displayName || "",
+          u.phoneNumber || "",
+          u.onlineStatus ? "Online" : "Offline",
+          u.banned ? "Yes" : "No",
+          u.banReason || "",
+          u.appPinHash ? "Yes" : "No",
+          u.about || ""
+        ].map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(","));
+
+        const csv = [headers.join(","), ...rows].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "sta-sohan-chowdhury-users.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("CSV exported!");
+      });
+
+      // Tab Navigation
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const target = btn.getAttribute("data-tab");
+          ["users", "chats", "statuses", "calls", "system", "admins"].forEach((t) => {
+            document.getElementById("tab-" + t).classList.toggle("hidden", t !== target);
+          });
+        });
+      });
+
+      applyTranslations();
+    })();
+  </script>
+</body>
+</html>
